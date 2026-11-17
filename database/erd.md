@@ -2,11 +2,14 @@
 erDiagram
     USUARIO ||--o{ TURNO : "atiende"
     USUARIO ||--o{ FICHA_MEDICA_RESPUESTA : "modifica"
+    USUARIO ||--o{ FICHA_MEDICA : "carga (opcional)"
+    USUARIO ||--o{ BLOQUEO_HORARIO : "tiene bloqueado"
+    USUARIO ||--o{ BLOQUEO_HORARIO : "crea"
     USUARIO ||--o{ PAGO : "registra"
     USUARIO ||--o{ DISPONIBILIDAD_PROFESIONAL : "configura"
 
     PACIENTE ||--o{ TURNO : "solicita"
-    PACIENTE ||--o{ FICHA_MEDICA_RESPUESTA : "responde"
+    PACIENTE ||--o{ FICHA_MEDICA : "tiene (1 vigente + historial)"
     PACIENTE ||--o{ CONSENTIMIENTO_FIRMA : "firma"
 
     SERVICIO ||--o{ TURNO : "corresponde"
@@ -14,6 +17,7 @@ erDiagram
 
     TURNO ||--o{ PAGO : "genera"
 
+    FICHA_MEDICA ||--o{ FICHA_MEDICA_RESPUESTA : "contiene"
     FICHA_MEDICA_CAMPO ||--o{ FICHA_MEDICA_RESPUESTA : "es respondido en"
     FICHA_MEDICA_CAMPO ||--o{ FICHA_MEDICA_OPCION : "tiene"
 
@@ -60,6 +64,16 @@ erDiagram
         boolean activo
     }
 
+    BLOQUEO_HORARIO {
+        bigint id PK
+        bigint profesional_id FK
+        timestamp fecha_hora_inicio
+        timestamp fecha_hora_fin
+        varchar motivo
+        bigint creado_por FK
+        timestamp creado_en
+    }
+
     TURNO {
         bigint id PK
         bigint paciente_id FK
@@ -87,9 +101,18 @@ erDiagram
         int orden
     }
 
-    FICHA_MEDICA_RESPUESTA {
+    FICHA_MEDICA {
         bigint id PK
         bigint paciente_id FK
+        int version
+        varchar estado
+        timestamp completada_en
+        bigint completada_por FK
+    }
+
+    FICHA_MEDICA_RESPUESTA {
+        bigint id PK
+        bigint ficha_id FK
         bigint campo_id FK
         text valor
         timestamp completado_en

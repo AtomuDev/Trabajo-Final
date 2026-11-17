@@ -41,11 +41,11 @@ backend/
         controller/    -> controladores REST, uno por modulo (AgendaController, PacienteController, etc.)
         service/       -> logica de negocio por modulo
         repository/    -> interfaces Spring Data JPA, una por entidad
-        model/         -> las 12 entidades JPA del modelo de datos (Usuario, Paciente, Turno, etc.)
+        model/         -> las 14 entidades JPA del modelo de datos (Usuario, Paciente, Turno, FichaMedica, BloqueoHorario, etc.)
         dto/
           request/     -> objetos de entrada (lo que el cliente envia)
           response/    -> objetos de salida (lo que el backend devuelve)
-        enums/         -> Rol, EstadoTurno, EstadoCobro, TipoDato, etc.
+        enums/         -> Rol, EstadoTurno, EstadoCobro, EstadoFicha, TipoDato, etc.
         exception/     -> manejo global de excepciones (@ControllerAdvice)
         BackendApplication.java
       resources/
@@ -57,7 +57,7 @@ backend/
 
 **Por qué `dto/request` y `dto/response` separados:** un mismo módulo suele necesitar una forma de entrada y una forma de salida distintas para la misma entidad (por ejemplo, `TurnoRequest` no incluye `id` ni `token_acceso`, que los genera el backend, mientras que `TurnoResponse` sí los incluye). Separar ambos evita ambigüedad sobre qué DTO usar en cada punto del flujo.
 
-**Por qué `enums/` como paquete propio:** varios campos del modelo de datos son `VARCHAR` con un conjunto fijo de valores posibles (`usuario.rol`, `turno.estado`, `pago.tipo`, `pago.estado`, `ficha_medica_campo.tipo_dato`). Modelarlos como enums de Java en vez de strings sueltos evita errores de tipeo y centraliza los valores válidos en un solo lugar del código.
+**Por qué `enums/` como paquete propio:** varios campos del modelo de datos son `VARCHAR` con un conjunto fijo de valores posibles (`usuario.rol`, `turno.estado`, `pago.tipo`, `pago.estado`, `ficha_medica_campo.tipo_dato`, `ficha_medica.estado`). Modelarlos como enums de Java en vez de strings sueltos evita errores de tipeo y centraliza los valores válidos en un solo lugar del código.
 
 ## Frontend: SPA desacoplada
 
@@ -71,12 +71,12 @@ El frontend es una Single Page Application en React + TypeScript, completamente 
 |---|---|---|
 | Backend | Spring Boot (Java 21) | Framework robusto y tipado, con soporte maduro para las reglas de negocio complejas del proyecto (validación de ficha médica, reglas de agenda configurables) |
 | Build tool | Gradle (Groovy DSL) | Preferencia del equipo por sobre Maven; Groovy elegido por curva de aprendizaje más simple y mayor cantidad de documentación en español frente a Kotlin DSL |
-| Base de datos | PostgreSQL | Relacional, con soporte JSONB nativo por si se necesita extender la ficha médica más allá del modelo EAV definido |
+| Base de datos | PostgreSQL | Relacional, con integridad referencial, transacciones y restricciones (UNIQUE, CHECK, índices parciales) que sostienen reglas como "una sola ficha médica vigente por paciente" y el cálculo de disponibilidad de agenda. La ficha médica se modela de forma relacional (EAV), no como JSONB |
 | ORM | Spring Data JPA / Hibernate | Estándar de facto junto a Spring Boot, reduce código repetitivo de acceso a datos |
 | Autenticación | Spring Security + JWT | Stateless, apto para una SPA que no comparte sesión de servidor con el backend |
 | Frontend | React + TypeScript | Tipado seguro para un estado de UI complejo (wizard de reserva, calendario con validaciones de reglas de agenda) |
 | Documentación de API | Swagger / OpenAPI (springdoc) | Documentación autogenerada y siempre sincronizada con el código, estándar ya usado por el equipo en trabajos previos |
-| Notificaciones | Spring Boot Starter Mail (SMTP) | Simple de configurar y de bajo costo para el alcance del MVP, sin depender de un proveedor externo de pago |
+| Notificaciones | Spring Boot Starter Mail (SMTP) | Simple de configurar y de bajo costo para el alcance del proyecto, sin depender de un proveedor externo de pago |
 | Control de versiones | Git + GitHub | Trabajo colaborativo en equipo, historial de cambios y revisión de código vía Pull Requests |
 
 ## Comunicación Frontend-Backend
