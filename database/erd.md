@@ -1,11 +1,21 @@
+# Diagrama entidad-relación: ElectroFit
+
+Modelo de las 14 tablas de PostgreSQL. Los tipos de datos completos, las restricciones, los índices y las reglas de diseño están en [`tablas.md`](tablas.md).
+
+Convenciones del diagrama:
+
+- `PK`: clave primaria. `FK`: clave foránea. `UK`: clave única.
+- `||--o{`: relación de uno a muchos obligatoria.
+- `|o--o{`: relación de uno a muchos en la que la clave foránea admite nulos (por ejemplo, una ficha completada por el propio paciente no tiene usuario asociado).
+
 ```mermaid
 erDiagram
     USUARIO ||--o{ TURNO : "atiende"
-    USUARIO ||--o{ FICHA_MEDICA_RESPUESTA : "modifica"
-    USUARIO ||--o{ FICHA_MEDICA : "carga (opcional)"
+    USUARIO |o--o{ FICHA_MEDICA_RESPUESTA : "modifica (opcional)"
+    USUARIO |o--o{ FICHA_MEDICA : "carga (opcional)"
     USUARIO ||--o{ BLOQUEO_HORARIO : "tiene bloqueado"
     USUARIO ||--o{ BLOQUEO_HORARIO : "crea"
-    USUARIO ||--o{ PAGO : "registra"
+    USUARIO |o--o{ PAGO : "registra (opcional)"
     USUARIO ||--o{ DISPONIBILIDAD_PROFESIONAL : "configura"
 
     PACIENTE ||--o{ TURNO : "solicita"
@@ -13,7 +23,7 @@ erDiagram
     PACIENTE ||--o{ CONSENTIMIENTO_FIRMA : "firma"
 
     SERVICIO ||--o{ TURNO : "corresponde"
-    SERVICIO ||--o{ REGLA_AGENDA : "aplica a"
+    SERVICIO |o--o{ REGLA_AGENDA : "aplica a (opcional)"
 
     TURNO ||--o{ PAGO : "genera"
 
@@ -80,6 +90,7 @@ erDiagram
         bigint profesional_id FK
         bigint servicio_id FK
         timestamp fecha_hora
+        decimal precio
         varchar estado
         uuid token_acceso UK
         timestamp creado_en
@@ -144,6 +155,7 @@ erDiagram
         decimal monto
         varchar estado
         varchar metodo
+        varchar referencia_externa UK
         bigint registrado_por FK
         timestamp pagado_en
     }
